@@ -4829,13 +4829,12 @@ body { -webkit-text-size-adjust: 100%; touch-action: manipulation; overscroll-be
   const SAVE_KEY = 'meikyu-save', STORE_BASE = 200, KIT_MAX = BAG_MAX - 1;
   function storeMax() { return STORE_BASE + 20 * ((save && save.storeLv) || 0); }   // the warehouse grows by 20 per finished renovation
   const loadSave = () => {
-    const d = { v: 1, recov1: true, comrade: false, rumPick: '', titles: { beg: false, shigure: false, sage: false }, store: [], kit: [], log: [], bestScore: 0, runs: 0, gold: 0, board: [], smithUsed: false, cleared: false, clearV: 2, stats: { comrade: { score: 0, depth: 0, back: 0, runs: 0 }, main: { score: 0, depth: 0, back: 0, runs: 0 }, ura: { score: 0, depth: 0, back: 0, runs: 0 }, trial: { score: 0, depth: 0, back: 0, runs: 0 }, trial2: { score: 0, depth: 0, back: 0, runs: 0 }, tower: { score: 0, depth: 0, back: 0, runs: 0 } }, cf: { comrade: false, main: false, ura: false, trial: false, trial2: false, tower: false }, dexClear: { treasure: false, sagetreasure: false, masterproof: false, trialproof: false, hiden: false }, dexGot: {}, forge: [], trial: false, trial2: false, hiden: false, debug: { mon: 2, item: 2, gold: 2, trap: 2 }, sage: { met: false, given: {}, named: false, tower: false }, suspend: null, guildLv: 0, storeLv: 0, storeBuild: false, storeNew: false, spent: 0, menuTier: 0, menuNew: false, meals: [], mealUsed: [], shop: null, beg: { f: 0, named: false, hired: false, paid: 0 }, mainTitle: '' };
+    const d = { v: 1, comrade: false, rumPick: '', titles: { beg: false, shigure: false, sage: false }, store: [], kit: [], log: [], bestScore: 0, runs: 0, gold: 0, board: [], smithUsed: false, cleared: false, clearV: 2, stats: { comrade: { score: 0, depth: 0, back: 0, runs: 0 }, main: { score: 0, depth: 0, back: 0, runs: 0 }, ura: { score: 0, depth: 0, back: 0, runs: 0 }, trial: { score: 0, depth: 0, back: 0, runs: 0 }, trial2: { score: 0, depth: 0, back: 0, runs: 0 }, tower: { score: 0, depth: 0, back: 0, runs: 0 } }, cf: { comrade: false, main: false, ura: false, trial: false, trial2: false, tower: false }, dexClear: { treasure: false, sagetreasure: false, masterproof: false, trialproof: false, hiden: false }, dexGot: {}, forge: [], trial: false, trial2: false, hiden: false, debug: { mon: 2, item: 2, gold: 2, trap: 2 }, sage: { met: false, given: {}, named: false, tower: false }, suspend: null, guildLv: 0, storeLv: 0, storeBuild: false, storeNew: false, spent: 0, menuTier: 0, menuNew: false, meals: [], mealUsed: [], shop: null, beg: { f: 0, named: false, hired: false, paid: 0 }, mainTitle: '' };
     try {
       const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (raw && raw.v === 1) {
         const ok = (a) => (Array.isArray(a) ? a.filter(e => e && ITEMS[e.type]) : []);
         d.store = ok(raw.store); d.kit = ok(raw.kit);
-        d.recov1 = !!raw.recov1;
         d.kitBackup = Array.isArray(raw.kitBackup) ? ok(raw.kitBackup) : null;   // belongings taken out on the current expedition (returned if you fall)
         const lg = Array.isArray(raw.log) ? raw.log : [];
         lg.forEach(r => { if (r && !r.kind) r.kind = r.escaped ? 'clear' : 'dead'; });
@@ -4915,14 +4914,6 @@ body { -webkit-text-size-adjust: 100%; touch-action: manipulation; overscroll-be
     try { localStorage.setItem(UNLOCK_KEY, JSON.stringify({ spent: save.spent || 0, menuTier: save.menuTier || 0, guildLv: save.guildLv || 0, storeLv: save.storeLv || 0 })); } catch (e) { /* storage unavailable */ }
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); return true; } catch (e) { return false; }
   };
-  // One-time recovery of two items lost from the warehouse (魔封のエストック+82, メッキ付きドラゴンシールド+30).
-  if (!save.recov1 && save.runs > 0) {
-    if (save.store.length + 2 <= storeMax()) {
-      save.store.push({ type: 'estoc', n: 1, p: 82 }, { type: 'dshield', n: 1, p: 30, plated: true });
-      save.recov1 = true;
-      writeSave();
-    }
-  }
   // Score = deepest floor + gold + 200 for every 5 floors reached (+10000 for escaping).
   // Brought-back goods (escape or survival only): total price / 2, then / 10, rounded down.
   const lootValue = (kind) => (kind === 'dead' ? 0 : Math.floor(Math.floor(player.bag.filter(e => !isTreasure(e.type) && e.type !== 'gold').reduce((a, e) => a + priceOf(e), 0) / 2) / 10));
