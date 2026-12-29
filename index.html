@@ -4912,7 +4912,7 @@ body { -webkit-text-size-adjust: 100%; touch-action: manipulation; overscroll-be
   let save = mergeUnlocks(loadSave());
   const writeSave = () => {
     try { localStorage.setItem(UNLOCK_KEY, JSON.stringify({ spent: save.spent || 0, menuTier: save.menuTier || 0, guildLv: save.guildLv || 0, storeLv: save.storeLv || 0 })); } catch (e) { /* storage unavailable */ }
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign({}, save, { recov1: true }))); return true; } catch (e) { return false; }
   };
   // Score = deepest floor + gold + 200 for every 5 floors reached (+10000 for escaping).
   // Brought-back goods (escape or survival only): total price / 2, then / 10, rounded down.
